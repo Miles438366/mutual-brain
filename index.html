@@ -1,0 +1,691 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FFF6EA">
+<title>默契核验中心 · 查查你们是不是共用一个脑</title>
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+<style>
+:root{
+  --bg:#FFF6EA; --ink:#1F1B16; --paper:#FFFDF8;
+  --coral:#FF6B4A; --pink:#FF4D8D; --purple:#7B5CFF; --yellow:#FFD23F; --mint:#3ECF8E; --blue:#4DABFF;
+  --shadow:5px 5px 0 var(--ink);
+}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{scroll-behavior:smooth}
+body{
+  background:var(--bg); color:var(--ink);
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","HarmonyOS Sans SC","Microsoft YaHei","Segoe UI",sans-serif;
+  line-height:1.6; overflow-x:hidden;
+  background-image:radial-gradient(#1F1B1612 1.2px, transparent 1.2px);
+  background-size:22px 22px;
+}
+.wrap{max-width:540px;margin:0 auto;padding:18px 18px 56px;position:relative;z-index:1}
+.screen{display:none}
+.screen.on{display:block;animation:pop .35s ease both}
+h1,h2,h3{line-height:1.25}
+
+/* ---------- 装饰漂浮 emoji ---------- */
+.float-emoji{position:fixed;font-size:34px;opacity:.14;z-index:0;pointer-events:none;animation:float 7s ease-in-out infinite;user-select:none}
+@keyframes float{0%,100%{transform:translateY(0) rotate(-8deg)}50%{transform:translateY(-16px) rotate(10deg)}}
+
+/* ---------- 卡片与按钮 ---------- */
+.card{background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);padding:22px 20px;margin-bottom:18px}
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;width:100%;
+  background:var(--yellow);color:var(--ink);border:2.5px solid var(--ink);border-radius:16px;
+  box-shadow:var(--shadow);padding:15px 20px;font-size:17px;font-weight:900;cursor:pointer;
+  transition:transform .08s,box-shadow .08s;user-select:none;
+}
+@media(hover:hover){.btn:hover{box-shadow:6px 6px 0 var(--ink);filter:brightness(1.04)}}
+.btn:active{transform:translate(4px,4px)!important;box-shadow:1px 1px 0 var(--ink)!important}
+.btn.ghost{background:var(--paper);font-size:15px;padding:12px 18px}
+.btn.pink{background:var(--pink);color:#fff}
+.btn+.btn{margin-top:12px}
+input.txt{
+  width:100%;border:2.5px solid var(--ink);border-radius:14px;background:#fff;
+  padding:13px 16px;font-size:17px;font-weight:700;outline:none;font-family:inherit;
+}
+input.txt:focus{box-shadow:4px 4px 0 var(--yellow)}
+.label{font-size:13px;font-weight:900;opacity:.65;margin:16px 0 8px;letter-spacing:.06em}
+.label:first-child{margin-top:0}
+
+/* ---------- 首页 ---------- */
+.hero{text-align:center;padding:34px 18px 26px}
+.hero .badge-top{
+  display:inline-block;background:var(--ink);color:var(--yellow);border-radius:999px;
+  font-size:12px;font-weight:900;padding:5px 14px;letter-spacing:.15em;margin-bottom:14px;
+}
+.hero h1{
+  font-size:clamp(34px,9vw,46px);font-weight:900;letter-spacing:.02em;
+  background:linear-gradient(120deg,var(--coral) 15%,var(--pink) 50%,var(--purple) 85%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(2px 2px 0 rgba(31,27,22,.14));
+}
+.hero .sub{font-size:14.5px;font-weight:700;opacity:.72;margin-top:8px}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:6px 0 4px}
+.step{background:#fff;border:2px solid var(--ink);border-radius:14px;padding:10px 6px;text-align:center}
+.step .ic{font-size:24px}
+.step .tx{font-size:11.5px;font-weight:900;margin-top:4px;opacity:.8}
+.rel-chips{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.chip{
+  border:2px solid var(--ink);border-radius:14px;background:#fff;padding:12px 8px;
+  font-size:15px;font-weight:900;cursor:pointer;text-align:center;transition:transform .08s;
+}
+.chip small{display:block;font-size:11px;font-weight:700;opacity:.55}
+.chip.sel{background:var(--ink);color:var(--yellow)}
+.chip.sel small{color:#fff;opacity:.8}
+
+/* ---------- 答题 ---------- */
+.quiz-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
+.qnum{font-size:14px;font-weight:900;opacity:.6}
+.bar{height:10px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden;margin-bottom:20px}
+.bar i{display:block;height:100%;width:0;background:linear-gradient(90deg,var(--coral),var(--pink),var(--purple));transition:width .3s ease}
+.q-card{background:var(--paper);border:2.5px solid var(--ink);border-radius:22px;box-shadow:var(--shadow);padding:24px 20px}
+.q-sticker{font-size:44px;line-height:1;animation:float 3.4s ease-in-out infinite}
+.q-text{font-size:20px;font-weight:900;margin:12px 0 18px}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opt{
+  border:2px solid var(--ink);border-radius:14px;background:#fff;padding:13px 15px;
+  font-size:15.5px;font-weight:700;text-align:left;cursor:pointer;transition:all .1s;font-family:inherit;line-height:1.45;
+}
+.opt b{display:inline-block;width:22px;height:22px;border:2px solid var(--ink);border-radius:7px;
+  text-align:center;line-height:19px;font-size:12px;margin-right:8px;background:var(--bg)}
+@media(hover:hover){.opt:hover{background:#FFF1D6}}
+.opt:active{transform:translate(2px,2px)}
+.opt.sel{background:var(--yellow)}
+.opt.sel b{background:var(--ink);color:var(--yellow)}
+
+/* ---------- 分享页 ---------- */
+.link-box{
+  width:100%;background:#fff;border:2px dashed var(--ink);border-radius:12px;
+  padding:12px;font-size:12.5px;font-weight:600;word-break:break-all;opacity:.85;max-height:96px;overflow:auto;
+}
+.qr-wrap{display:flex;justify-content:center;padding:10px 0 4px}
+.qr-wrap canvas,.qr-wrap img{border:2.5px solid var(--ink);border-radius:12px;background:#fff}
+.toast{
+  position:fixed;left:50%;bottom:36px;transform:translateX(-50%) translateY(20px);
+  background:var(--ink);color:#fff;font-weight:900;font-size:14px;
+  padding:11px 22px;border-radius:999px;opacity:0;pointer-events:none;transition:all .25s;z-index:99;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.hint{font-size:12.5px;font-weight:700;opacity:.6;text-align:center;margin-top:10px}
+
+/* ---------- 结果页 ---------- */
+.r-head{text-align:center;padding:8px 0 2px}
+.r-head .tag{display:inline-block;background:var(--ink);color:#fff;font-size:12px;font-weight:900;padding:5px 16px;border-radius:999px;letter-spacing:.2em;margin-bottom:14px}
+.r-names{font-size:clamp(21px,5.6vw,26px);font-weight:900}
+.r-names .amp{color:var(--pink);padding:0 6px}
+.r-meta{font-size:12px;font-weight:700;opacity:.5;margin-top:2px}
+.sync-ring{position:relative;width:212px;height:212px;margin:10px auto 0}
+.sync-ring svg{width:100%;height:100%;display:block}
+.sync-ring .num-layer{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center}
+.sync-num{font-size:58px;font-weight:900;line-height:1;
+  background:linear-gradient(120deg,var(--coral),var(--pink),var(--purple));
+  -webkit-background-clip:text;background-clip:text;color:transparent;}
+.sync-num small{font-size:.5em}
+.sync-label{font-size:11px;font-weight:900;letter-spacing:.28em;opacity:.55;margin-top:4px}
+.dim{display:flex;align-items:center;gap:10px;padding:7px 0}
+.dim .nm{flex:0 0 96px;font-size:13px;font-weight:900;text-align:left}
+.dim .track{flex:1;height:15px;background:#fff;border:2px solid var(--ink);border-radius:999px;overflow:hidden}
+.dim .fill{height:100%;width:0;border-radius:999px;transition:width 1.1s cubic-bezier(.2,.8,.2,1)}
+.dim .val{flex:0 0 38px;text-align:right;font-size:12.5px;font-weight:900;opacity:.7}
+.swipe-hint{text-align:center;font-size:13.5px;font-weight:900;opacity:.85;padding:8px 0 0;animation:bob 1.5s ease-in-out infinite}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(7px)}}
+.rv-block{opacity:0;transform:translateY(28px);transition:opacity .5s ease,transform .5s cubic-bezier(.2,.8,.2,1)}
+.rv-block.in{opacity:1;transform:none}
+h3.sec{font-size:16px;font-weight:900;margin:22px 0 10px;display:flex;align-items:center;gap:8px}
+h3.sec .count{font-size:12px;font-weight:900}
+h3.sec .count .ok{color:#2BA571}
+h3.sec .count .no{color:var(--coral)}
+.rank-stamp{
+  display:inline-block;margin:16px auto 4px;border:3.5px double #E23D3D;color:#E23D3D;
+  font-size:clamp(20px,5.5vw,24px);font-weight:900;padding:8px 22px;border-radius:14px;
+  transform:rotate(-7deg);animation:stamp .55s cubic-bezier(.2,1.6,.4,1) both;animation-delay:.5s;background:#fff;
+}
+@keyframes stamp{0%{transform:scale(2.4) rotate(-20deg);opacity:0}60%{transform:scale(.92) rotate(-6deg);opacity:1}100%{transform:scale(1) rotate(-7deg)}}
+.rank-sub{font-size:15px;font-weight:900;opacity:.75;margin-top:10px}
+.verdict{margin-top:14px;font-size:14.5px;font-weight:600;background:var(--bg);border:2px solid var(--ink);border-radius:14px;padding:14px 16px;text-align:left}
+.verdict .v-t{font-size:12px;font-weight:900;letter-spacing:.15em;color:var(--pink);margin-bottom:6px}
+.tip{margin-top:10px;font-size:13.5px;font-weight:700;opacity:.85;text-align:left}
+.tip::before{content:"💡 "}
+.badges{display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin-top:14px}
+.badge{background:#fff;border:2px solid var(--ink);border-radius:999px;padding:6px 14px;font-size:12.5px;font-weight:900;box-shadow:3px 3px 0 var(--ink);animation:pop .4s both}
+.review{margin-top:4px}
+.rv{display:flex;gap:10px;padding:11px 2px;border-bottom:2px dashed rgba(31,27,22,.16);align-items:flex-start}
+.rv:last-child{border-bottom:none}
+.rv .rv-e{font-size:22px;flex:0 0 auto;margin-top:1px}
+.rv .rv-b{flex:1;min-width:0}
+.rv .rv-a{font-size:12.5px;font-weight:700;margin-top:2px;word-break:break-all}
+.rv .rv-a .nm{font-weight:900}
+.rv .rv-mark{font-size:12px;font-weight:900;flex:0 0 auto;border:2px solid var(--ink);border-radius:8px;padding:2px 8px;margin-top:2px}
+.rv.ok .rv-mark{background:var(--mint);color:#fff}
+.rv.no .rv-mark{background:var(--coral);color:#fff}
+.rv .rv-c{font-size:12.5px;margin-top:5px;opacity:.78;font-weight:600}
+h3.sec::after{content:"";flex:1;height:2.5px;background:var(--ink);border-radius:2px}
+.foot{text-align:center;font-size:11.5px;font-weight:700;opacity:.45;margin-top:26px}
+@keyframes pop{0%{transform:scale(.94);opacity:0}65%{transform:scale(1.015)}100%{transform:scale(1);opacity:1}}
+@media(min-width:760px){
+  .wrap{padding-top:40px}
+  .card{padding:26px 28px}
+  .hero h1{font-size:52px}
+}
+</style>
+</head>
+<body>
+<div id="deco"></div>
+<div class="wrap">
+
+  <!-- 首页：发起核验 -->
+  <section id="s-home" class="screen">
+    <div class="hero">
+      <span class="badge-top">全国联网 · 情感数据核查</span>
+      <h1>默契核验中心</h1>
+      <div class="sub">查查你们是不是共用一个脑 🧠<br>10 道题 · 2 人作答 · 30 秒出核验报告</div>
+    </div>
+    <div class="card">
+      <div class="steps">
+        <div class="step"><div class="ic">✍️</div><div class="tx">你先答10题</div></div>
+        <div class="step"><div class="ic">🔗</div><div class="tx">链接发给TA</div></div>
+        <div class="step"><div class="ic">📊</div><div class="tx">自动出报告</div></div>
+      </div>
+      <div class="label">① 你的代号</div>
+      <input class="txt" id="a-name" maxlength="8" placeholder="最多8个字，例如：全网最帅">
+      <div class="label">② 你们的关系</div>
+      <div class="rel-chips" id="rel-chips"></div>
+    </div>
+    <button class="btn" onclick="startA()">⚡ 开始核验</button>
+    <div class="foot">仅供娱乐 · 请勿用于正经吵架 · 答案仅保存在链接里，不联网存储</div>
+  </section>
+
+  <!-- 挑战入口：B 打开链接 -->
+  <section id="s-challenge" class="screen">
+    <div class="hero">
+      <span class="badge-top">⚠️ 你收到一份核验挑战</span>
+      <h1 style="font-size:clamp(28px,7vw,38px)">有人查你脑波</h1>
+    </div>
+    <div class="card" style="text-align:center">
+      <div style="font-size:52px">🧠⚡🧠</div>
+      <h2 id="c-title" style="font-size:22px;margin-top:10px">TA 向你发起默契核验</h2>
+      <p style="font-size:14px;font-weight:700;opacity:.7;margin-top:8px">TA 已经答完了 10 道题。<br>现在轮到你——答完立刻生成你们俩的「脑波同步率报告」。</p>
+    </div>
+    <div class="card">
+      <div class="label">你的代号</div>
+      <input class="txt" id="b-name" maxlength="8" placeholder="最多8个字，例如：全网第二帅">
+    </div>
+    <button class="btn pink" onclick="startB()">🔥 接受挑战</button>
+    <div class="foot">答错了不会怎么样，但会有一点点丢人</div>
+  </section>
+
+  <!-- 答题 -->
+  <section id="s-quiz" class="screen">
+    <div class="quiz-head">
+      <span class="qnum" id="q-progress">1 / 10</span>
+      <span class="qnum" id="q-role">发起人作答</span>
+    </div>
+    <div class="bar"><i id="q-bar"></i></div>
+    <div class="q-card" id="q-card">
+      <div class="q-sticker" id="q-sticker">🛋️</div>
+      <div class="q-text" id="q-text"></div>
+      <div class="opts" id="q-opts"></div>
+    </div>
+    <div class="hint">凭第一直觉选，别想太久，想久了就不准了</div>
+  </section>
+
+  <!-- 分享 -->
+  <section id="s-link" class="screen">
+    <div class="hero">
+      <span class="badge-top">✅ 核验完成，等待对方供述</span>
+      <h1 style="font-size:clamp(28px,7vw,38px)">链接已生成</h1>
+      <div class="sub">把下面这个链接发给 TA，TA 答完自动出报告</div>
+    </div>
+    <div class="card">
+      <div class="qr-wrap" id="qr"></div>
+      <div class="hint">面对面可以直接扫码 📲</div>
+      <div class="label" style="margin-top:18px">专属链接（复制/转发给 TA）</div>
+      <div class="link-box" id="share-url"></div>
+    </div>
+    <button class="btn" onclick="copyShare()">📋 复制链接 + 文案</button>
+    <button class="btn ghost" onclick="resetAll()">🔁 再核验另一个人</button>
+    <div class="foot">提示：微信里打开本页可长按链接复制</div>
+  </section>
+
+  <!-- 结果 -->
+  <section id="s-result" class="screen">
+    <div class="card rv-block" style="text-align:center;padding-top:28px">
+      <div class="r-head">
+        <span class="tag">核 验 报 告</span>
+        <div class="r-names" id="r-names"></div>
+        <div class="sync-ring">
+          <svg viewBox="0 0 200 200">
+            <defs>
+              <linearGradient id="ringGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#FF6B4A"/><stop offset=".5" stop-color="#FF4D8D"/><stop offset="1" stop-color="#7B5CFF"/>
+              </linearGradient>
+            </defs>
+            <circle cx="100" cy="100" r="88" fill="none" stroke="#1F1B16" stroke-width="2.5"/>
+            <circle cx="100" cy="100" r="76" fill="none" stroke="#F1E7D9" stroke-width="17"/>
+            <circle cx="100" cy="100" r="76" fill="none" stroke="url(#ringGrad)" stroke-width="17" stroke-linecap="round"
+              stroke-dasharray="477.5" stroke-dashoffset="477.5" transform="rotate(-90 100 100)" id="ring-fill"/>
+          </svg>
+          <div class="num-layer">
+            <div class="sync-num"><span id="r-num">0</span><small>%</small></div>
+            <div class="sync-label">脑波同步率</div>
+          </div>
+        </div>
+        <div><span class="rank-stamp" id="r-stamp"></span></div>
+        <div class="rank-sub" id="r-sub"></div>
+      </div>
+    </div>
+    <div class="card rv-block" style="text-align:left">
+      <h3 style="font-size:15.5px;font-weight:900;margin-bottom:4px">🧭 默契地图 · 五大维度</h3>
+      <div id="r-dims"></div>
+      <div class="verdict" style="margin-top:12px">
+        <div class="v-t">核 验 结 论</div>
+        <div id="r-read"></div>
+      </div>
+      <div class="tip" id="r-tip"></div>
+    </div>
+    <div class="card rv-block" style="text-align:center" id="r-badge-card">
+      <div class="label" style="margin:0 0 10px">🏅 本次核验解锁徽章</div>
+      <div class="badges" id="r-badges" style="margin-top:0"></div>
+    </div>
+    <div class="swipe-hint rv-block" id="swipe-hint">👇 往下滑 · 围观逐题对峙现场</div>
+    <h3 class="sec rv-block">逐题对峙现场 <span class="count" id="r-count"></span></h3>
+    <div class="card review rv-block" id="r-review"></div>
+    <button class="btn pink rv-block" onclick="copyFlex()">📣 炫耀战绩（复制战报）</button>
+    <button class="btn rv-block" onclick="resetAll()">🧠 我也要查别人的脑波</button>
+    <div class="foot">默契核验中心 MHX 出品 · 检测标准：越像越危险</div>
+  </section>
+
+</div>
+<div class="toast" id="toast">已复制 ✓</div>
+<canvas id="confetti" style="position:fixed;inset:0;pointer-events:none;z-index:98;display:none"></canvas>
+
+<script src="qrcode.min.js"></script>
+<script>
+"use strict";
+/* ================= 数据 ================= */
+const RELATIONS=[
+  {label:"情侣 / 暧昧",small:"看看是不是真爱",unit:"这对CP",emoji:"💘"},
+  {label:"损友 / 闺蜜",small:"塑料还是钢铁",unit:"这对搭子",emoji:"🤝"},
+  {label:"同事 / 同学",small:"搭伙过日子型",unit:"这组搭档",emoji:"💼"},
+  {label:"家人 / 亲戚",small:"一个模子刻的吗",unit:"这家人",emoji:"🏠"}
+];
+const QUESTIONS=[
+  {e:"🛋️",q:"周末的理想打开方式是？",
+   opts:["睡到自然醒，主打一个躺","出门浪，人多才热闹","宅家搞自己的小天地","临时起意，走到哪算哪"],
+   same:"周末的打开方式完全一致，你们连「废」都废在同一个姿势。",
+   diff:"一个想浪一个想躺，你们的周末见面基本靠谈判。"},
+  {e:"💬",q:"朋友半夜发消息疯狂吐槽加班，你会：",
+   opts:["认真分析问题，出主意","先跟着一起骂老板","狂发表情包把TA逗乐","回个「多大点事」然后聊别的"],
+   same:"面对朋友吐槽的反应一模一样，这就是传说中的「情绪镜像」。",
+   diff:"一个讲道理一个递刀子，你们的聊天记录经常上演「你听我说完」。"},
+  {e:"🍲",q:"吃火锅，你的第一筷子夹什么？",
+   opts:["毛肚鸭肠，七上八下讲究人","肉！全是肉！","土豆藕片，碳水使我快乐","虾滑鱼豆腐，求稳选手"],
+   same:"第一筷子夹一样的，建议直接拼锅，省一半钱。",
+   diff:"一个荤一个素，鸳鸯锅就是为你们俩发明的。"},
+  {e:"💰",q:"突然收到 500 块意外之财，你会：",
+   opts:["存起来，积少成多","立刻吃顿好的犒劳自己","买个小玩意 / 周边 / 皮肤","请朋友吃饭，独乐乐不如众乐乐"],
+   same:"对钱的处理方式完全一致，合伙开个小卖部可以考虑一下。",
+   diff:"一个存钱一个花钱，你们的账本迟早要打架。"},
+  {e:"✈️",q:"一起去旅行，你在队伍里的角色是：",
+   opts:["行程规划师，精确到分钟","氛围担当，专门负责嗨","随缘佛系，去哪都行","摄影师 + 记账员"],
+   same:"旅行分工完全一致，从此抢功（锅）都有依据了。",
+   diff:"一个做攻略一个纯随缘，出发前请做好友好协商的心理建设。"},
+  {e:"🐾",q:"如果 TA 是一种动物，你觉得是：",
+   opts:["猫，优雅又傲娇","狗，热情又粘人","仓鼠，囤东西小能手","海豚，话痨但聪明"],
+   tags:["猫","狗","仓鼠","海豚"],
+   same:"连对方是什么动物都想到一块去了，本题含金量最高。",
+   diff:"你对TA的认知出现重大偏差，建议当面核对物种。"},
+  {e:"🩹",q:"遇到糟心事，你的回血方式是：",
+   opts:["找人倾诉，说出来就好了","自己待着，慢慢消化","吃点好的 / 买点好的","打游戏追剧，转移注意力"],
+   same:"回血方式一样，以后难过时连表情包都能互发同款。",
+   diff:"一个要人陪一个要独处，安慰TA之前请先阅读说明书。"},
+  {e:"😂",q:"群里有人讲了个很冷的笑话，你会：",
+   opts:["配合捧场，哈哈哈刷屏","一针见血：「这也好笑？」","默默看戏，不发表意见","再补一个更冷的"],
+   same:"对冷笑话的反应同步率惊人，连尴尬都尴尬在同一拍。",
+   diff:"一个捧场一个拆台，你们所在的群一定很热闹。"},
+  {e:"💳",q:"你的金钱观更接近哪句？",
+   opts:["该花花该省省，精明消费","及时行乐，先爽再说","能省则省，安全感来自存款","只为热爱买单，别的地方都抠"],
+   same:"金钱观对上了，以后不管 AA 还是请客都不会撕破脸。",
+   diff:"一个精打细算一个及时行乐，AA 的细则请提前谈妥。"},
+  {e:"🔮",q:"十年后最理想的生活状态是：",
+   opts:["财务自由，环游世界","小日子安稳，家人朋友在身边","事业有成，站在行业顶端","随心所欲，不被定义"],
+   same:"对十年后的想象一模一样，这默契可以直接写进人生规划。",
+   diff:"一个人想环游世界，一个人想岁月静好，十年后记得互发明信片。"}
+];
+const RANKS=[
+  {min:100,max:100,t:"人机合一",e:"🧬",s:"一个脑，俩人用",
+   read:"这不是默契，是共享大脑。科学上叫「认知同频」，民间叫「穿一条裤子的交情」。",
+   tip:"这种搭子弄丢了，等于丢了半个自己。"},
+  {min:80,max:90,t:"灵魂共振体",e:"✨",s:"相视一笑，事情办妥",
+   read:"十次能对上八九次，剩下那一两次是老天留的悬念，防止你们无聊。",
+   tip:"默契是用来享受的，不是用来对答案的。"},
+  {min:60,max:70,t:"半熟默契组",e:"🍜",s:"大方向一致，细节靠吼",
+   read:"像同一部剧的上下季：主线完全一致，细节各有发挥，火锅和八卦可以续费。",
+   tip:"多一起干点小事，默契是刷出来的，不是天生的。"},
+  {min:40,max:50,t:"互补型塑料搭子",e:"🧲",s:"不是不合，是互补（信不信由你）",
+   read:"一个想躺一个想浪，刚好凑成完美周末——这不叫没默契，叫生态位互补。",
+   tip:"把「你说得对」设成快捷短语，能省很多架。"},
+  {min:20,max:30,t:"跨次元网友",e:"🌀",s:"同一空间，两个次元",
+   read:"活在同一个物理世界，精神世界隔了两条街。但放在你们身上，是快乐源泉。",
+   tip:"把TA当「新关注的好友」重新了解一遍，惊喜不少。"},
+  {min:0,max:10,t:"貌合神离艺术家",e:"🎭",s:"建议重新认识一下",
+   read:"十道题几乎完美错开，这不是巧合，是命运的恶作剧。建议约顿饭重新认识。",
+   tip:"反差感也是CP感的一种（官方安慰，不退不换）。"}
+];
+/* 五大维度：把10题归成5组做可视化 */
+const DIMS=[
+  {e:"🛋️",n:"生活方式",qs:[0,6],c:"#FF6B4A"},
+  {e:"💬",n:"社交嘴替",qs:[1,7],c:"#FF4D8D"},
+  {e:"💰",n:"金钱脑回",qs:[3,8],c:"#7B5CFF"},
+  {e:"✈️",n:"饭搭旅行",qs:[2,4],c:"#4DABFF"},
+  {e:"🔮",n:"灵魂雷达",qs:[5,9],c:"#3ECF8E"}
+];
+const OPT_LETTERS=["A","B","C","D"];
+
+/* ================= 工具 ================= */
+const $=s=>document.querySelector(s);
+function show(id){document.querySelectorAll(".screen").forEach(x=>x.classList.remove("on"));$("#"+id).classList.add("on");window.scrollTo(0,0);}
+let toastTimer=null;
+function toast(msg){const t=$("#toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove("show"),1800);}
+/* 紧凑编码：名字~关系~答案（比JSON短，扫码器URL解码后仍可解析） */
+function encD(d){return encodeURIComponent(d.n||"神秘人").replace(/~/g,"%7E")+"~"+(d.r||0)+"~"+d.a.join("");}
+function tryDec(s){try{return decodeURIComponent(s);}catch(e){return s;}}
+/* 兼容三种输入：紧凑格式（编码/被扫码器解码后均可）/ 旧版JSON（编码/解码后均可）*/
+function parseD(raw){
+  if(!raw)return null;
+  const dec=tryDec(String(raw).trim());
+  if(dec.charAt(0)==="{"){
+    try{const j=JSON.parse(dec);if(j&&Array.isArray(j.a))return j;}catch(e){}
+    return null;
+  }
+  const parts=dec.split("~");
+  if(parts.length<3)return null;
+  const a=parts[parts.length-1], r=parts[parts.length-2], n=parts.slice(0,parts.length-2).join("~");
+  if(!/^[0-3]{10}$/.test(a))return null;
+  return {n:tryDec(n),r:+r||0,a:a.split("").map(Number)};
+}
+function validName(n){n=(n||"").trim();return n||"神秘人";}
+
+/* ================= 状态 ================= */
+let role=null;            // 'A' | 'B'
+let aRel=0, aName="";
+let answers=[];           // 当前作答进度
+let aData=null;           // {n,r,a:[10]}
+let bName="";
+let lockQ=false;          // 本题作答锁：点击瞬间入账，防连点/防节流丢答案
+
+/* ================= 首页 ================= */
+(function initHome(){
+  const box=$("#rel-chips");
+  RELATIONS.forEach((r,i)=>{
+    const d=document.createElement("div");
+    d.className="chip"+(i===1?" sel":"");
+    d.innerHTML=r.label+"<small>"+r.small+"</small>";
+    d.onclick=()=>{box.querySelectorAll(".chip").forEach(c=>c.classList.remove("sel"));d.classList.add("sel");aRel=i;};
+    box.appendChild(d);
+  });
+})();
+
+function startA(){
+  aName=validName($("#a-name").value);
+  aData={n:aName,r:aRel,a:[]};
+  role="A";answers=[];
+  $("#q-role").textContent="发起人："+aName;
+  beginQuiz();
+}
+function startB(){
+  bName=validName($("#b-name").value);
+  role="B";answers=[];
+  $("#q-role").textContent="受核验人："+bName;
+  beginQuiz();
+}
+
+/* ================= 答题 ================= */
+function beginQuiz(){
+  show("s-quiz");renderQ(0);
+}
+function renderQ(i){
+  lockQ=false;
+  const q=QUESTIONS[i];
+  $("#q-progress").textContent=(i+1)+" / "+QUESTIONS.length;
+  $("#q-bar").style.width=((i)/QUESTIONS.length*100)+"%";
+  $("#q-sticker").textContent=q.e;
+  $("#q-text").textContent=q.q;
+  const box=$("#q-opts");box.innerHTML="";
+  q.opts.forEach((t,j)=>{
+    const b=document.createElement("button");
+    b.className="opt";
+    b.innerHTML="<b>"+OPT_LETTERS[j]+"</b>"+esc(t);
+    b.onclick=()=>{
+      if(lockQ)return;
+      lockQ=true;
+      box.querySelectorAll(".opt").forEach(x=>x.classList.remove("sel"));
+      b.classList.add("sel");
+      answers.push(j);   // 点击瞬间入账，后续延迟只负责切画面
+      setTimeout(()=>{
+        if(answers.length<QUESTIONS.length){renderQ(answers.length);}
+        else{finishQuiz();}
+      },240);
+    };
+    box.appendChild(b);
+  });
+  const card=$("#q-card");card.style.animation="none";void card.offsetWidth;card.style.animation="pop .3s ease both";
+}
+function esc(s){return s.replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));}
+function finishQuiz(){
+  if(role==="A"){
+    aData.a=answers.slice();
+    const url=location.origin+location.pathname+"?d="+encD(aData);
+    try{history.replaceState(null,"",url);}catch(e){}
+    buildShare(url);
+    show("s-link");
+  }else{
+    if(!aData||!Array.isArray(aData.a)){resetAll();toast("核验数据丢失，请重新扫码");return;}
+    const bAns=answers.slice();
+    const url=location.origin+location.pathname+"?d="+encD(aData)+"&b="+bAns.join("");
+    try{history.replaceState(null,"",url);}catch(e){}
+    renderResult(aData,bAns,bName);
+    show("s-result");
+    fireConfetti();
+  }
+}
+
+/* ================= 分享 ================= */
+let shareUrl="";
+function buildShare(url){
+  shareUrl=url;
+  $("#share-url").textContent=url;
+  const box=$("#qr");box.innerHTML="";
+  try{
+    new QRCode(box,{text:url,width:190,height:190,correctLevel:QRCode.CorrectLevel.M});
+  }catch(e){box.innerHTML="<div style='font-size:13px;font-weight:700;opacity:.6'>二维码生成失败，请直接复制链接</div>";}
+}
+function copyText(txt,ok){
+  const done=()=>toast(ok||"已复制 ✓");
+  if(navigator.clipboard&&window.isSecureContext){
+    navigator.clipboard.writeText(txt).then(done).catch(()=>fallbackCopy(txt,done));
+  }else{fallbackCopy(txt,done);}
+}
+function fallbackCopy(txt,done){
+  const ta=document.createElement("textarea");
+  ta.value=txt;ta.style.position="fixed";ta.style.opacity="0";
+  document.body.appendChild(ta);ta.select();
+  try{document.execCommand("copy");done();}catch(e){toast("复制失败，请手动长按复制");}
+  document.body.removeChild(ta);
+}
+function copyShare(){
+  const rel=RELATIONS[aData.r];
+  copyText("【默契核验中心】我发起了脑波同步核验🧠 10道题30秒出报告，来看看你俩是一个脑还是两个次元 → "+shareUrl,"链接已复制，快发给 TA ✓");
+}
+function resetAll(){
+  role=null;aData=null;answers=[];bName="";
+  $("#a-name").value="";$("#b-name").value="";
+  try{history.replaceState(null,"",location.pathname);}catch(e){location.hash="";}
+  show("s-home");
+}
+/* ================= 结果 ================= */
+function rankOf(pct){return RANKS.find(r=>pct>=r.min&&pct<=r.max)||RANKS[RANKS.length-1];}
+function renderResult(A,bAns,bNm){
+  const aAns=A.a,rel=RELATIONS[A.r];
+  let same=0;
+  aAns.forEach((v,i)=>{if(v===bAns[i])same++;});
+  const diffN=QUESTIONS.length-same;
+  const pct=same*10, rank=rankOf(pct);
+  const nmA=A.n||"神秘人", nmB=bNm||"神秘人";
+  $("#r-names").innerHTML=esc(nmA)+'<span class="amp">'+rel.emoji+'</span>'+esc(nmB)+
+    '<div class="r-meta">'+rel.label+" · "+rel.unit+'的核验档案</div>';
+
+  /* 圆环 + 数字 */
+  $("#r-num").textContent="0";
+  const ring=$("#ring-fill"),CIRC=477.5;
+  ring.style.transition="none";ring.style.strokeDashoffset=CIRC;
+  void ring.getBoundingClientRect();
+  ring.style.transition="stroke-dashoffset 1.4s cubic-bezier(.2,.8,.2,1)";
+  requestAnimationFrame(()=>requestAnimationFrame(()=>{ring.style.strokeDashoffset=CIRC*(1-pct/100);}));
+  animateNum($("#r-num"),pct,1300);
+
+  $("#r-stamp").textContent="官方判定 · "+rank.t;
+  $("#r-sub").textContent=rank.s;
+  $("#r-read").textContent=rank.read;
+  $("#r-tip").textContent=rank.tip;
+
+  /* 默契地图：五维度条形 */
+  $("#r-dims").innerHTML=DIMS.map(d=>{
+    const hit=d.qs.filter(i=>aAns[i]===bAns[i]).length,p=Math.round(hit/d.qs.length*100);
+    return '<div class="dim"><div class="nm"><span class="de">'+d.e+'</span>'+d.n+'</div>'+
+      '<div class="track"><div class="fill" data-p="'+p+'" style="background:'+d.c+'"></div></div>'+
+      '<div class="val">'+hit+'/'+d.qs.length+'</div></div>';
+  }).join("");
+  setTimeout(()=>{document.querySelectorAll("#r-dims .fill").forEach(f=>{f.style.width=f.dataset.p+"%";});},350);
+
+  /* 徽章 */
+  const badges=[];
+  if(same===QUESTIONS.length)badges.push("🧬 复制粘贴型关系");
+  if(aAns[5]===bAns[5])badges.push("🐾 物种核对无误："+QUESTIONS[5].tags[aAns[5]]);
+  if(same<=1&&A.r===0)badges.push("💢 欢喜冤家实锤");
+  const combo={};aAns.forEach((v,i)=>{if(v===bAns[i])combo[v]=(combo[v]||0)+1;});
+  const maxCombo=Math.max(0,...Object.values(combo));
+  if(maxCombo>=3)badges.push("🧠 同款大脑 ×"+maxCombo+"连击");
+  if(pct===0)badges.push("🎭 完美错开成就达成");
+  $("#r-badge-card").style.display=badges.length?"block":"none";
+  $("#r-badges").innerHTML=badges.map(b=>'<span class="badge">'+b+"</span>").join("");
+
+  /* 对峙计数 + 逐题（一致题只留对比，分歧题保留吐槽） */
+  $("#r-count").innerHTML='<span class="ok">'+same+'✓</span> <span class="no">'+diffN+'✗</span>';
+  $("#swipe-hint").innerHTML=diffN>0?("👇 往下滑 · "+diffN+" 处分歧名场面在等你"):("👇 往下滑 · 逐题一致到离谱");
+  const rv=$("#r-review");rv.innerHTML="";
+  QUESTIONS.forEach((q,i)=>{
+    const ok=aAns[i]===bAns[i];
+    const d=document.createElement("div");
+    d.className="rv "+(ok?"ok":"no");
+    d.innerHTML='<div class="rv-e">'+q.e+'</div>'+
+      '<div class="rv-b">'+
+      '<div class="rv-a"><span class="nm">'+esc(nmA)+'</span>：'+esc(q.opts[aAns[i]])+"</div>"+
+      '<div class="rv-a"><span class="nm">'+esc(nmB)+'</span>：'+esc(q.opts[bAns[i]])+"</div>"+
+      (ok?"":'<div class="rv-c">'+q.diff+"</div>")+"</div>"+
+      '<div class="rv-mark">'+(ok?"一致":"分歧")+"</div>";
+    rv.appendChild(d);
+  });
+
+  /* 区块滚动渐入 */
+  const blocks=document.querySelectorAll("#s-result .rv-block");
+  blocks.forEach(b=>b.classList.remove("in"));
+  const io=new IntersectionObserver(es=>es.forEach(e=>{
+    if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}
+  }),{threshold:.12});
+  blocks.forEach(b=>io.observe(b));
+
+  window._flexText="【默契核验中心】核验完毕："+nmA+rel.emoji+nmB+" 脑波同步率"+pct+"%！官方判定「"+rank.t+"」——"+rank.s+" 你俩也敢来测吗 → "+location.href;
+}
+function animateNum(el,target,dur){
+  const t0=performance.now();
+  function tick(t){
+    const p=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-p,3);
+    el.textContent=Math.round(target*e);
+    if(p<1)requestAnimationFrame(tick);
+  }
+  requestAnimationFrame(tick);
+}
+function copyFlex(){copyText(window._flexText||location.href,"战报已复制，去炫耀吧 ✓");}
+
+/* ================= 彩带 ================= */
+function fireConfetti(){
+  const cv=$("#confetti");cv.style.display="block";
+  const ctx=cv.getContext("2d");
+  cv.width=innerWidth;cv.height=innerHeight;
+  const colors=["#FF6B4A","#FF4D8D","#7B5CFF","#FFD23F","#3ECF8E","#4DABFF"];
+  const ps=Array.from({length:140},()=>({
+    x:Math.random()*cv.width,y:-20-Math.random()*cv.height*0.5,
+    w:6+Math.random()*7,h:8+Math.random()*8,
+    vy:2.4+Math.random()*3.2,vx:(Math.random()-.5)*1.6,
+    rot:Math.random()*Math.PI,vr:(Math.random()-.5)*.22,
+    c:colors[Math.floor(Math.random()*colors.length)]
+  }));
+  const t0=performance.now();
+  (function draw(t){
+    ctx.clearRect(0,0,cv.width,cv.height);
+    ps.forEach(p=>{
+      p.y+=p.vy;p.x+=p.vx;p.rot+=p.vr;
+      ctx.save();ctx.translate(p.x,p.y);ctx.rotate(p.rot);
+      ctx.fillStyle=p.c;ctx.fillRect(-p.w/2,-p.h/2,p.w,p.h);ctx.restore();
+    });
+    if(t-t0<3200)requestAnimationFrame(draw);
+    else cv.style.display="none";
+  })(t0);
+}
+
+/* ================= 装饰 ================= */
+(function deco(){
+  const set=["🧠","✨","🔥","🥤","💫","🍄"];
+  const box=$("#deco");
+  const spots=[[6,"10%"],[88,"18%"],[10,"78%"],[86,"82%"],[50,"6%"],[70,"50%"]];
+  set.forEach((e,i)=>{
+    const s=document.createElement("span");
+    s.className="float-emoji";s.textContent=e;
+    s.style.left=spots[i][0]+"%";s.style.top=spots[i][1];
+    s.style.animationDelay=(i*0.9)+"s";
+    s.style.fontSize=(26+i*5)+"px";
+    box.appendChild(s);
+  });
+})();
+
+/* ================= 路由 ================= */
+/* 优先读 ?d=（微信/相机扫码对query保留率高），其次兼容旧版 #d= 链接 */
+function route(){
+  let rawD=null,rawB=null;
+  const qs=new URLSearchParams(location.search);
+  rawD=qs.get("d");rawB=qs.get("b");
+  if(!rawD){
+    const h=location.hash;
+    if(h.startsWith("#d=")){
+      const parts=h.slice(3).split("&b=");
+      rawD=parts[0];rawB=parts[1];
+    }
+  }
+  const d=parseD(rawD);
+  if(d&&Array.isArray(d.a)&&d.a.length===QUESTIONS.length){
+    aData=d;aRel=d.r;
+    if(rawB&&/^[0-3]{10}$/.test(rawB)){
+      renderResult(d,rawB.split("").map(Number),"访客");
+      show("s-result");
+      setTimeout(fireConfetti,300);
+      return;
+    }
+    $("#c-title").innerHTML=esc(d.n||"神秘人")+" 向你发起默契核验<span style='font-size:16px'>"+RELATIONS[d.r].emoji+"</span>";
+    show("s-challenge");
+    return;
+  }
+  show("s-home");
+}
+/* 只监听 popstate（真实的链接点击/前进后退）。
+   不监听 hashchange：iOS Safari/微信 webview 在 history.replaceState 改 hash 时会误触发它，
+   会把刚显示的二维码页/结果页覆盖成别的屏。replaceState 不触发 popstate，正好。 */
+window.addEventListener("popstate",route);
+route();
+</script>
+</body>
+</html>
